@@ -1,0 +1,330 @@
+<div class="container mt-4">
+
+    <h2 class="mb-4">🧠 Inteligencia de Negocio</h2>
+
+    <!-- ALERTAS -->
+    <div class="alert alert-warning" *ngFor="let alerta of alertas">
+        ⚠ {{alerta}}
+    </div>
+
+
+    <div class="row mt-4">
+
+        <!-- SIN VENTAS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    Productos sin ventas
+                </div>
+
+                <div class="card-body">
+
+                    <div *ngFor="let p of productosSinVentas" class="mb-2">
+                        {{p[1]}} - Precio: S/.{{p[3]}}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- BAJO STOCK -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-warning">
+                    Productos con bajo stock
+                </div>
+
+                <div class="card-body">
+
+                    <div *ngFor="let p of productosBajoStock" class="mb-2">
+                        {{p[1]}} - Stock: {{p[2]}}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- BAJA ROTACION -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-info text-white">
+                    Productos con baja rotación
+                </div>
+
+                <div class="card-body">
+
+                    <div *ngFor="let p of productosBajaRotacion" class="mb-2">
+                        {{p[1]}} - Ventas: {{p[4]}}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTON ANALISIS IA -->
+    <div class="text-center mt-5">
+
+        <button class="btn btn-dark btn-lg shadow"
+                (click)="generarAnalisisIA()">
+
+            🤖 Generar análisis localAI
+
+        </button>
+
+        <button class="btn btn-primary btn-lg shadow ms-3"
+                (click)="generarAnalisisOpenAI()">
+
+            ☁️ Diagnóstico Operativo IA
+        </button>
+
+        <!-- NUEVO BOTÓN -->
+        <button class="btn btn-purple btn-lg shadow ms-3"
+                (click)="generarDiagnosticoEstrategico()">
+            🧭 Diagnóstico Estratégico IA
+        </button>
+
+    </div>
+
+
+    <!-- SPINNER MIENTRAS IA ANALIZA -->
+    <div class="text-center mt-4" *ngIf="cargandoIA">
+
+        <div class="spinner-border text-primary" role="status"></div>
+
+        <p class="mt-2">Analizando diagnóstico operativo con IA...</p>
+
+    </div>
+
+
+    <!-- RESULTADO IA -->
+    <!-- RESULTADO IA -->
+    <div class="ia-resultado mt-4" *ngIf="analisisIA">
+
+      <!-- Resumen ejecutivo -->
+      <div class="ia-resumen">
+        <span class="ia-resumen-icon">🤖</span>
+        <div>
+          <p class="ia-resumen-label">Resumen ejecutivo</p>
+          <p class="ia-resumen-texto">{{ analisisObj?.resumen }}</p>
+        </div>
+        <span class="ia-urgencia" [ngClass]="{
+          'urgencia-alta': analisisObj?.urgencia === 'ALTA',
+          'urgencia-media': analisisObj?.urgencia === 'MEDIA',
+          'urgencia-baja': analisisObj?.urgencia === 'BAJA'
+        }">{{ analisisObj?.urgencia }}</span>
+      </div>
+
+      <!-- Problemas / Acciones / Decisión -->
+      <div class="row g-3 mt-1">
+
+        <!-- PROBLEMAS -->
+        <div class="col-md-4">
+          <div class="ia-card ia-card-danger">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-triangle-exclamation"></i> Problemas detectados
+            </div>
+            <div class="ia-card-body">
+              <div class="ia-item" *ngFor="let p of analisisObj?.problemas">
+                <span class="ia-badge" [ngClass]="{
+                  'badge-danger': p.categoria === 'SIN_VENTAS',
+                  'badge-warning': p.categoria === 'BAJO_STOCK',
+                  'badge-info': p.categoria === 'BAJA_ROTACION'
+                }">
+                  {{ p.categoria === 'SIN_VENTAS' ? 'Sin ventas' :
+                    p.categoria === 'BAJO_STOCK' ? 'Bajo stock' : 'Baja rotación' }}
+                </span>
+                <span class="ia-item-producto">{{ p.producto }}</span>
+                <span class="ia-item-detalle">{{ p.detalle }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="col-md-5">
+          <div class="ia-card ia-card-info">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-bolt"></i> Acciones recomendadas
+            </div>
+            <div class="ia-card-body">
+              <div class="ia-accion" *ngFor="let a of analisisObj?.acciones">
+                <span class="ia-accion-num">{{ a.prioridad }}</span>
+                <div>
+                  <span class="ia-accion-producto">{{ a.producto }}</span>
+                  <span class="ia-accion-texto">{{ a.accion }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DECISIÓN -->
+        <div class="col-md-3">
+          <div class="ia-card ia-card-decision">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-flag-checkered"></i> Decisión prioritaria
+            </div>
+            <div class="ia-card-body">
+              <p class="ia-decision-texto">{{ analisisObj?.decision }}</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NUEVA FILA: Comparación de precios de mercado -->
+      <div class="row g-3 mt-3" *ngIf="analisisObj?.comparacionPrecios?.length > 0">
+        <div class="col-12">
+          <div class="ia-card ia-card-precios">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-tags"></i> Comparación de precios de mercado (competencia)
+            </div>
+            <div class="ia-card-body">
+
+              <div class="ia-precio-item" *ngFor="let p of analisisObj?.comparacionPrecios">
+
+                <div class="ia-precio-header">
+                  <span class="ia-precio-producto">{{ p.producto }}</span>
+                  <span class="ia-badge-situacion" [ngClass]="{
+                    'badge-mas-barato': p.situacion === 'MAS_BARATO',
+                    'badge-mas-caro': p.situacion === 'MAS_CARO',
+                    'badge-similar': p.situacion === 'SIMILAR',
+                    'badge-sin-datos': p.situacion === 'SIN_DATOS'
+                  }">
+                    {{ p.situacion === 'MAS_BARATO' ? '↓ Más barato' :
+                      p.situacion === 'MAS_CARO' ? '↑ Más caro' :
+                      p.situacion === 'SIMILAR' ? '≈ Similar' : 'Sin datos' }}
+                  </span>
+                </div>
+
+                <div class="ia-precio-detalle">
+                  <span class="ia-precio-propio">Tu precio: S/. {{ p.precioPropio | number:'1.2-2' }}</span>
+                  <span class="ia-precio-mercado">Mercado: {{ p.precioMercadoAprox }}</span>
+                </div>
+
+                <p class="ia-precio-recomendacion">{{ p.recomendacion }}</p>
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!---------------------------------------------------------------------------->
+
+    <!-- SPINNER DEL NUEVO ANÁLISIS -->
+    <div class="text-center mt-4" *ngIf="cargandoDiagnostico">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Generando diagnóstico estratégico con IA...</p>
+    </div>
+
+    <!-- RESULTADO DEL DIAGNÓSTICO ESTRATÉGICO -->
+    <div class="ia-resultado mt-4" *ngIf="diagnosticoEstrategico?.analisis">
+
+      <div class="ia-resumen">
+        <span class="ia-resumen-icon">🧭</span>
+        <div>
+          <p class="ia-resumen-label">Diagnóstico estratégico</p>
+          <p class="ia-resumen-texto">{{ diagnosticoEstrategico.analisis.resumenEjecutivo }}</p>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-1">
+
+        <!-- CATEGORÍAS EN CRECIMIENTO -->
+        <div class="col-md-6">
+          <div class="ia-card ia-card-decision">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-arrow-trend-up"></i> Categorías en crecimiento
+            </div>
+            <div class="ia-card-body">
+              <div class="ia-item" *ngFor="let c of diagnosticoEstrategico.analisis.categoriasEnCrecimiento">
+                <span class="ia-item-producto">{{ c }}</span>
+              </div>
+              <p class="ia-item-detalle" *ngIf="diagnosticoEstrategico.analisis.categoriasEnCrecimiento.length === 0">
+                No se detectaron categorías en crecimiento en el periodo analizado.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORÍAS EN CAÍDA -->
+        <div class="col-md-6">
+          <div class="ia-card ia-card-danger">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-arrow-trend-down"></i> Categorías en caída
+            </div>
+            <div class="ia-card-body">
+              <div class="ia-item" *ngFor="let c of diagnosticoEstrategico.analisis.categoriasEnCaida">
+                <span class="ia-item-producto">{{ c }}</span>
+              </div>
+              <p class="ia-item-detalle" *ngIf="diagnosticoEstrategico.analisis.categoriasEnCaida.length === 0">
+                No se detectaron categorías en caída en el periodo analizado.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIESGO DE CONCENTRACIÓN -->
+        <div class="col-md-6">
+          <div class="ia-card ia-card-warning">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-triangle-exclamation"></i> Riesgo de concentración
+            </div>
+            <div class="ia-card-body">
+              <p class="ia-decision-texto">{{ diagnosticoEstrategico.analisis.riesgoConcentracion }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECOMENDACIÓN ESTRATÉGICA -->
+        <div class="col-md-6">
+          <div class="ia-card ia-card-info">
+            <div class="ia-card-title">
+              <i class="fa-solid fa-lightbulb"></i> Recomendación estratégica
+            </div>
+            <div class="ia-card-body">
+              <p class="ia-decision-texto">{{ diagnosticoEstrategico.analisis.recomendacionEstrategica }}</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- HIGHCHARTS -->
+      <div class="row g-3 mt-3">
+        <div class="col-md-8">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="chartTendenciaCategoria"
+            [(update)]="updateFlagTendenciaCategoria"
+            style="display: block; width: 100%; height: 350px;">
+          </highcharts-chart>
+        </div>
+        <div class="col-md-4">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="chartConcentracionMarca"
+            [(update)]="updateFlagConcentracionMarca"
+            style="display: block; width: 100%; height: 350px;">
+          </highcharts-chart>
+        </div>
+      </div>
+      <!-- FIN HIGHCHARTS -->
+
+    </div>
+
+    
+
+</div>

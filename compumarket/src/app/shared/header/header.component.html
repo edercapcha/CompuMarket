@@ -1,0 +1,155 @@
+<!-- header.component.html — VERSIÓN FINAL -->
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container-fluid">
+
+    <!-- Botón toggle sidebar (solo admin/trabajador) -->
+    <button *ngIf="sesionIniciada && (rolUsuario === 1 || rolUsuario === 2)"
+            class="sidebar-toggle-btn me-3"
+            (click)="toggleSidebar()"
+            title="Menú">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- Logo -->
+    <img [src]="'assets/imagenes/logo.png'" width="40" height="40" class="me-3">
+
+    <!-- Links CLIENTE (rol 3 o sin sesión) -->
+    <div class="navbar-nav me-auto" *ngIf="!sesionIniciada || rolUsuario === 3">
+      <a class="nav-link" routerLink="/nosotros">Nosotros</a>
+      <a class="nav-link" routerLink="/tienda">Tienda</a>
+      <a class="nav-link" routerLink="/historial"
+         *ngIf="sesionIniciada && rolUsuario === 3">
+        Historial de compras
+      </a>
+    </div>
+
+    <!-- Links ADMIN/TRABAJADOR (rol 1 y 2) — solo Nosotros arriba -->
+    <div class="navbar-nav me-auto"
+         *ngIf="sesionIniciada && (rolUsuario === 1 || rolUsuario === 2)">
+      <a class="nav-link" routerLink="/nosotros">Nosotros</a>
+    </div>
+
+    <!-- Derecha: timer, usuario, carrito, logout -->
+    <div class="d-flex align-items-center gap-2">
+
+      <span *ngIf="sesionIniciada" class="badge-timer">
+        <i class="fa fa-clock me-1"></i> {{ tiempoRestante }}
+      </span>
+
+      <span *ngIf="userName" class="navbar-username">
+        Hola, {{ userName }}
+      </span>
+
+      <!-- Carrito solo cliente -->
+      <a *ngIf="sesionIniciada && rolUsuario === 3"
+         class="nav-link carrito-link"
+         routerLink="/carrito">
+        <i class="fa fa-shopping-cart"></i>
+        <span class="carrito-count">{{ carritoService.cantidad() }}</span>
+      </a>
+
+      <!-- Logout cliente -->
+      <button *ngIf="sesionIniciada && rolUsuario === 3"
+              class="logout-btn"
+              (click)="logoutClient()"
+              title="Cerrar sesión">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+
+      <!-- Logout admin/trabajador -->
+      <button *ngIf="sesionIniciada && (rolUsuario === 1 || rolUsuario === 2)"
+              class="logout-btn"
+              (click)="logoutAdmin()"
+              title="Cerrar sesión">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+
+    </div>
+  </div>
+</nav>
+
+
+<!-- ============================================================
+     SIDEBAR — solo admin (rol 1) y trabajador (rol 2)
+     ============================================================ -->
+<ng-container *ngIf="sesionIniciada && (rolUsuario === 1 || rolUsuario === 2)">
+
+  <!-- Overlay móvil -->
+  <div class="sidebar-overlay"
+       [class.active]="sidebarAbierto"
+       (click)="toggleSidebar()">
+  </div>
+
+  <aside class="sidebar" [class.sidebar-open]="sidebarAbierto">
+
+    <!-- Cabecera -->
+    <div class="sidebar-header">
+      <span class="sidebar-title" *ngIf="sidebarAbierto">CompuMarket</span>
+      <button class="sidebar-close-btn"
+              *ngIf="sidebarAbierto"
+              (click)="toggleSidebar()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Rol -->
+    <div class="sidebar-role" *ngIf="sidebarAbierto">
+      <span *ngIf="rolUsuario === 1" class="role-badge">Administrador</span>
+      <span *ngIf="rolUsuario === 2" class="role-badge">Trabajador</span>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+
+      <!-- Administración (solo rol 1) -->
+      <div class="sidebar-section" *ngIf="rolUsuario === 1">
+        <p class="sidebar-section-label" *ngIf="sidebarAbierto">Administración</p>
+        <a class="sidebar-link" routerLink="/categorias" routerLinkActive="active">
+          <i class="fa-solid fa-tag"></i>
+          <span *ngIf="sidebarAbierto">Categorías</span>
+        </a>
+        <a class="sidebar-link" routerLink="/marcas" routerLinkActive="active">
+          <i class="fa-solid fa-bookmark"></i>
+          <span *ngIf="sidebarAbierto">Marcas</span>
+        </a>
+        <a class="sidebar-link" routerLink="/productos" routerLinkActive="active">
+          <i class="fa-solid fa-box"></i>
+          <span *ngIf="sidebarAbierto">Productos</span>
+        </a>
+        <a class="sidebar-link" routerLink="/proveedores" routerLinkActive="active">
+          <i class="fa-solid fa-truck"></i>
+          <span *ngIf="sidebarAbierto">Proveedores</span>
+        </a>
+        <a class="sidebar-link" routerLink="/usuarios" routerLinkActive="active">
+          <i class="fa-solid fa-users"></i>
+          <span *ngIf="sidebarAbierto">Usuarios</span>
+        </a>
+      </div>
+
+      <!-- Análisis (solo rol 1) -->
+      <div class="sidebar-section" *ngIf="rolUsuario === 1">
+        <p class="sidebar-section-label" *ngIf="sidebarAbierto">Análisis</p>
+        <a class="sidebar-link" routerLink="/estadisticas" routerLinkActive="active">
+          <i class="fa-solid fa-chart-bar"></i>
+          <span *ngIf="sidebarAbierto">Dashboard de Ventas</span>
+        </a>
+        <a class="sidebar-link" routerLink="/inteligencia" routerLinkActive="active">
+          <i class="fa-solid fa-brain"></i>
+          <span *ngIf="sidebarAbierto">Inteligencia de Negocio</span>
+        </a>
+      </div>
+
+      <!-- Pedidos (rol 1 y 2) -->
+      <div class="sidebar-section">
+        <p class="sidebar-section-label" *ngIf="sidebarAbierto">Operaciones</p>
+        <a class="sidebar-link" routerLink="/pedidos" routerLinkActive="active">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span *ngIf="sidebarAbierto">Pedidos</span>
+        </a>
+      </div>
+
+    </nav>
+  </aside>
+
+</ng-container>

@@ -1,0 +1,119 @@
+/* ── CONTENEDOR ── */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #0A0A0A;
+}
+
+/* ── CARD LOGIN ── */
+.login {
+  width: 100%;
+  max-width: 400px;
+  background: #111;
+  border: 1px solid #1E1E1E;
+  padding: 36px 32px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ── LOGO ── */
+.login-logo {
+  display: block;
+  margin: 0 auto 12px;
+  width: 72px;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* ── TÍTULOS ── */
+.login h1 {
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+
+.login h2 {
+  color: #666;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 28px;
+}
+
+/* ── LABELS ── */
+.login label {
+  display: block;
+  color: #888;
+  font-size: 12px;
+  font-weight: 400;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+/* ── INPUTS ── */
+.login .form-control {
+  width: 100%;
+  padding: 10px 14px;
+  background: #0A0A0A !important;
+  border: 1px solid #2A2A2A !important;
+  border-radius: 7px;
+  color: #EEE !important;
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login .form-control:focus {
+  border-color: #00D4FF !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12) !important;
+  outline: none;
+}
+
+.login .form-control.is-invalid {
+  border-color: #BF3E3E !important;
+}
+
+/* ── BOTÓN ── */
+.login button {
+  width: 100%;
+  padding: 11px;
+  background: #00D4FF;
+  color: #0A0A0A;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+
+.login button:hover {
+  background: #00BBDD;
+}
+
+/* ── LINK ── */
+.login a {
+  display: block;
+  margin: 10px 0;
+  color: #00D4FF;
+  text-decoration: none;
+  font-size: 13px;
+  text-align: center;
+}
+
+.login a:hover {
+  text-decoration: underline;
+}
+
+/* ── MENSAJES DE ERROR ── */
+.login .text-danger {
+  font-size: 11px;
+  color: #BF3E3E !important;
+  margin-top: 4px;
+  display: block;
+}

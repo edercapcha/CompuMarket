@@ -1,0 +1,16 @@
+
+ 
+  <!-- El componente se renderizará aquí según la ruta activa (index.html)-->
+  <!---
+  <app-header *ngIf="mostrarHeader"></app-header>
+  <router-outlet></router-outlet>
+-->
+  <div [class.has-sidebar]="esModoAdmin"
+     [class.sidebar-expanded]="sidebarExpandido">
+  <app-header
+    *ngIf="mostrarHeader"
+    (sidebarCambiado)="sidebarExpandido = $event">
+  </app-header>
+  <router-outlet></router-outlet>
+</div>
+

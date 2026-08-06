@@ -1,0 +1,310 @@
+<div class="container-fluid min-vh-100" style="background:#0A0A0A; color:#FFF;">
+
+  <!-- HERO BANNER -->
+  <div class="row cm-hero">
+    <div class="col-12">
+      <p class="cm-hero-eyebrow">Tu mundo PC, en un solo lugar</p>
+      <h1 class="cm-hero-title">Componentes y Periféricos<br>al mejor precio</h1>
+      <p class="cm-hero-sub">Encuentra GPUs, CPUs, memorias y más en Lima, Perú</p>
+    </div>
+  </div>
+
+  <!-- LOGIN / REGISTER -->
+  <div *ngIf="!sesionIniciada" class="row cm-session-bar">
+    <div class="col">
+      <button class="btn btn-outline-dark me-2"
+              data-bs-toggle="modal"
+              data-bs-target="#modalLogin">
+        Iniciar sesión
+      </button>
+      <button class="btn btn-dark"
+              data-bs-toggle="modal"
+              data-bs-target="#modalRegistrarse">
+        Registrarse
+      </button>
+    </div>
+  </div>
+
+  <div class="container-fluid py-4">
+    <div class="row">
+
+      <!-- SIDEBAR CATEGORÍAS -->
+      <div class="col-lg-3 mb-4 cm-sidebar">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h2 class="fw-bold mb-3">Categorías</h2>
+            <div class="list-group list-group-flush">
+              <button class="list-group-item list-group-item-action"
+                      (click)="obtenerProductos()">
+                Todos los productos
+              </button>
+              @for (lista of listaCategoria; track $index) {
+                <button class="list-group-item list-group-item-action"
+                        (click)="obtenerProductosPorIdCategoria(lista.idCategoria, lista.nomCategoria)">
+                  {{ lista.nomCategoria }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTOS -->
+      <div class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 cm-products-header">
+          <h3 class="fw-bold m-0">{{ categoriaNombre }}</h3>
+        </div>
+
+        <div class="row g-4">
+
+          @if (listaProducto && listaProducto.length > 0) {
+
+            @for (lista of listaProducto; track $index) {
+
+              <div class="col-sm-6 col-md-4 col-lg-4">
+                <div class="card h-100 border-0 product-card">
+
+                  <!-- Imagen clickeable para ver detalle -->
+                  <div class="product-img-wrapper" (click)="verDetalle(lista)">
+                    <img [src]="lista.rutaImagen"
+                         class="card-img-top"
+                         style="height:200px; object-fit:contain; background:#0D0D0D; padding:12px;">
+                    <div class="product-img-overlay">
+                      <i class="fa fa-eye"></i>
+                      <span>Ver detalle</span>
+                    </div>
+                  </div>
+
+                  <div class="card-body d-flex flex-column">
+
+                    <!-- Nombre clickeable -->
+                    <h5 class="fw-bold product-name" (click)="verDetalle(lista)">
+                      {{ lista.nomProducto }}
+                    </h5>
+
+                    <p class="text-muted small flex-grow-1">
+                      {{ lista.descripcion }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+
+                      <span class="fw-bold fs-5">
+                        S/. {{ lista.precio }}
+                      </span>
+
+                      <span *ngIf="lista.stock > 0" class="badge bg-success">
+                        Stock ({{ lista.stock }})
+                      </span>
+                      <span *ngIf="lista.stock === 0" class="badge bg-danger">
+                        Agotado
+                      </span>
+
+                      <div *ngIf="sesionIniciada && (rolUsuario === 3)">
+                        <button class="btn btn-sm"
+                                [ngClass]="lista.stock > 0 ? 'btn-dark' : 'btn-secondary'"
+                                [disabled]="lista.stock === 0"
+                                (click)="agregarProducto(lista)">
+                          <i class="fa fa-shopping-cart"></i>
+                        </button>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            }
+
+          } @else {
+
+            <div class="col-12 text-center py-5">
+              <img src="assets/imagenes/sinImagen.jpg" width="200" class="mb-3">
+              <h5 style="color:#444;">No hay productos disponibles</h5>
+            </div>
+
+          }
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="row mt-5" style="border-top: 1px solid #1A1A1A; padding: 16px 24px; text-align: center;">
+    <div class="col">
+      <small style="color: #444; font-size: 11px;">© 2026 CompuMarket · Tu mundo PC, en un solo lugar · Lima, Perú</small>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ===================== MODAL DETALLE PRODUCTO ===================== -->
+<div class="modal fade" id="modalDetalle" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content border-0 shadow detalle-modal" *ngIf="productoSeleccionado">
+
+      <button type="button" class="detalle-close-btn" (click)="cerrarModalDetalle()">
+        <i class="fa fa-times"></i>
+      </button>
+
+      <div class="row g-0">
+
+        <!-- IMAGEN -->
+        <div class="col-md-5 detalle-img-col">
+          <div class="detalle-img-wrapper">
+            <img [src]="productoSeleccionado.rutaImagen"
+                 class="detalle-img"
+                 alt="{{ productoSeleccionado.nomProducto }}">
+          </div>
+
+          <!-- Badges -->
+          <div class="detalle-badges">
+            <span *ngIf="productoSeleccionado.stock > 5" class="detalle-badge badge-stock-ok">
+              <i class="fa fa-check-circle me-1"></i> En stock ({{ productoSeleccionado.stock }})
+            </span>
+            <span *ngIf="productoSeleccionado.stock > 0 && productoSeleccionado.stock <= 5" class="detalle-badge badge-stock-low">
+              <i class="fa fa-exclamation-triangle me-1"></i> Últimas {{ productoSeleccionado.stock }} unidades
+            </span>
+            <span *ngIf="productoSeleccionado.stock === 0" class="detalle-badge badge-agotado">
+              <i class="fa fa-times-circle me-1"></i> Agotado
+            </span>
+          </div>
+        </div>
+
+        <!-- INFO -->
+        <div class="col-md-7 detalle-info-col">
+
+          <div class="detalle-categoria" *ngIf="productoSeleccionado.nomCategoria">
+            {{ productoSeleccionado.nomCategoria }}
+          </div>
+
+          <h2 class="detalle-nombre">{{ productoSeleccionado.nomProducto }}</h2>
+
+          <div class="detalle-marca" *ngIf="productoSeleccionado.nomMarca">
+            <i class="fa fa-tag me-1"></i> {{ productoSeleccionado.nomMarca }}
+          </div>
+
+          <p class="detalle-descripcion">{{ productoSeleccionado.descripcion }}</p>
+
+          <div class="detalle-precio-row">
+            <span class="detalle-precio">S/. {{ productoSeleccionado.precio }}</span>
+          </div>
+
+          <div class="detalle-actions">
+
+            <!-- Agregar al carrito (solo cliente logueado) -->
+            <button *ngIf="sesionIniciada && rolUsuario === 3"
+                    class="detalle-btn-carrito"
+                    [disabled]="productoSeleccionado.stock === 0"
+                    [class.disabled-btn]="productoSeleccionado.stock === 0"
+                    (click)="agregarDesdeDetalle()">
+              <i class="fa fa-shopping-cart me-2"></i>
+              {{ productoSeleccionado.stock === 0 ? 'Sin stock' : 'Agregar al carrito' }}
+            </button>
+
+            <!-- Sin sesión -->
+            <button *ngIf="!sesionIniciada"
+                    class="detalle-btn-login"
+                    (click)="cerrarModalDetalle()"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalLogin">
+              <i class="fa fa-user me-2"></i> Inicia sesión para comprar
+            </button>
+
+            <button class="detalle-btn-cerrar" (click)="cerrarModalDetalle()">
+              Cerrar
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== MODAL REGISTRO ===================== -->
+<form [formGroup]="formUsuario">
+  <div class="modal fade" id="modalRegistrarse" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">Crear Cuenta</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarBoton()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Nombre"
+                  [ngClass]="{'is-invalid': formUsuario.get('nombre')?.invalid && formUsuario.get('nombre')?.touched}">
+            <label>Nombres</label>
+            <small class="text-danger" *ngIf="formUsuario.get('nombre')?.invalid && formUsuario.get('nombre')?.touched">El nombre es requerido</small>
+          </div>
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control" formControlName="apellido" placeholder="Apellido"
+                  [ngClass]="{'is-invalid': formUsuario.get('apellido')?.invalid && formUsuario.get('apellido')?.touched}">
+            <label>Apellidos</label>
+            <small class="text-danger" *ngIf="formUsuario.get('apellido')?.invalid && formUsuario.get('apellido')?.touched">El apellido es requerido</small>
+          </div>
+          <div class="form-floating mb-3">
+            <input type="email" class="form-control" formControlName="email" placeholder="Email"
+                  [ngClass]="{'is-invalid': formUsuario.get('email')?.invalid && formUsuario.get('email')?.touched}">
+            <label>Correo electrónico</label>
+            <small class="text-danger" *ngIf="formUsuario.get('email')?.hasError('required') && formUsuario.get('email')?.touched">El correo es requerido</small>
+            <small class="text-danger" *ngIf="formUsuario.get('email')?.hasError('email') && formUsuario.get('email')?.touched">El correo no es válido</small>
+            <small class="text-danger" *ngIf="formUsuario.get('email')?.hasError('dominioNoPermitido') && formUsuario.get('email')?.touched">No se permite registrarse con correo &#64;compumarket</small>
+          </div>
+          <div class="form-floating mb-1">
+            <input type="password" class="form-control" formControlName="password" placeholder="Password"
+                  [ngClass]="{'is-invalid': formUsuario.get('password')?.invalid && formUsuario.get('password')?.touched}">
+            <label>Contraseña</label>
+            <small class="text-danger" *ngIf="formUsuario.get('password')?.invalid && formUsuario.get('password')?.touched">La contraseña es requerida</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="cerrarBoton()">Cerrar</button>
+          <button class="btn btn-dark" (click)="formUsuario.markAllAsTouched(); registrarUsuario()">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+
+<!-- ===================== MODAL LOGIN ===================== -->
+<form [formGroup]="formLogin">
+  <div class="modal fade" id="modalLogin" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg border-0">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">Iniciar Sesión</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarBotonLogin()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating mb-3">
+            <input type="email" class="form-control" formControlName="email" placeholder="Email"
+                  [ngClass]="{'is-invalid': formLogin.get('email')?.invalid && formLogin.get('email')?.touched}">
+            <label>Correo electrónico</label>
+            <small class="text-danger" *ngIf="formLogin.get('email')?.hasError('required') && formLogin.get('email')?.touched">El correo es requerido</small>
+            <small class="text-danger" *ngIf="formLogin.get('email')?.hasError('email') && formLogin.get('email')?.touched">El correo no es válido</small>
+            <small class="text-danger" *ngIf="formLogin.get('email')?.hasError('dominioNoPermitido') && formLogin.get('email')?.touched">No se permite ingresar con correo &#64;compumarket</small>
+          </div>
+          <div class="form-floating mb-1">
+            <input type="password" class="form-control" formControlName="password" placeholder="Password"
+                  [ngClass]="{'is-invalid': formLogin.get('password')?.invalid && formLogin.get('password')?.touched}">
+            <label>Contraseña</label>
+            <small class="text-danger" *ngIf="formLogin.get('password')?.invalid && formLogin.get('password')?.touched">La contraseña es requerida</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="cerrarBotonLogin()">Cerrar</button>
+          <button class="btn btn-dark" (click)="formLogin.markAllAsTouched(); login()">Ingresar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,290 @@
+<div class="container py-5">
+
+  <div *ngIf="sesionIniciada">
+
+    <!-- HEADER -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <h2 class="fw-bold mb-0">Mi Historial de Compras</h2>
+        <small class="text-muted">
+          Aquí puedes ver todos los productos que has comprado
+        </small>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <!-- PEDIDOS AGRUPADOS -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <div *ngIf="listaPedidos.length === 0" 
+            class="text-center text-muted py-4">
+          Aún no has realizado compras
+        </div>
+
+        <div *ngFor="let pedido of listaPedidos" 
+            class="card mb-4 border shadow-sm">
+
+          <!-- CABECERA DEL PEDIDO -->
+          <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>Pedido #{{ pedido.idPedido }}</strong>
+                <br>
+                <strong>Boleta:</strong> {{ pedido.numeroComprobante }}
+                <div class="small text-muted mt-1">
+
+                  <div>
+                    <strong>Realizado:</strong>
+                    {{ pedido.fecha | date:'dd/MM/yyyy HH:mm' }}
+                  </div>
+
+                  <div *ngIf="pedido.fechaAtendido">
+                    <strong>En preparación:</strong>
+                    {{ pedido.fechaAtendido | date:'dd/MM/yyyy HH:mm' }}
+                  </div>
+
+                  <div *ngIf="pedido.fechaEnviado">
+                    <strong>Enviado:</strong>
+                    {{ pedido.fechaEnviado | date:'dd/MM/yyyy HH:mm' }}
+                  </div>
+
+                  <div *ngIf="pedido.metodo">
+                    <strong>Métdo de pago:</strong>
+                    {{ pedido.metodo }}
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="text-end">
+                <div class="fw-bold text-success">
+                  Total: {{ pedido.total | currency:'PEN' }}
+                </div>
+                <span class="badge"
+                    [ngClass]="{
+                      'bg-warning text-dark': pedido.estado === 'P',
+                      'bg-info text-dark': pedido.estado === 'A',
+                      'bg-success': pedido.estado === 'E'
+                    }">
+
+                  {{ pedido.estado === 'P' ? 'Pendiente' :
+                    pedido.estado === 'A' ? 'En preparación' :
+                    pedido.estado === 'E' ? 'Enviado' : pedido.estado }}
+
+                </span> 
+
+                <button class="btn btn-sm btn-success ms-2"
+                            (click)="verComprobante(pedido.idPedido)">
+                      Ver comprobante
+                    </button>
+              
+                  
+              </div>
+            </div>
+          </div>
+
+          <!-- DETALLES -->
+          <div class="card-body p-0">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
+                  <th>Precio</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let detalle of pedido.detalles">
+                  <td>
+                    <div class="fw-semibold">
+                      {{ detalle.nomProducto }}
+                    </div>
+                    <small class="text-muted">
+                      {{ detalle.nomCategoria }}
+                    </small>
+                  </td>
+
+                  <td>
+                    <span class="badge bg-light text-dark px-3 py-2">
+                      {{ detalle.cantidad }}
+                    </span>
+                  </td>
+
+                  <td class="text-success">
+                    {{ detalle.precio | currency:'PEN' }}
+                  </td>
+
+                  <td class="fw-bold text-success">
+                    {{ detalle.subtotal | currency:'PEN' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- modal para comprobante-->
+
+    <div class="modal fade" id="modalComprobante" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          
+          <div class="modal-header">
+            <h5 class="modal-title">Comprobante</h5>
+
+            
+
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+
+            <!-- BOTÓN IMPRIMIR -->
+            <div class="text-end mb-2">
+              <button class="btn btn-sm btn-dark" (click)="descargarPDF()">
+                Descargar PDF
+              </button>
+            </div>
+
+            <!-- CABECERA BOLETA -->
+            <div class="mb-3 p-3 border rounded bg-light">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                      <div>
+                        <h5 class="fw-bold mb-1">
+                          BOLETA N° {{ comprobante[0]?.numero }}
+                        </h5>
+
+                        <div class="small">
+                          <div>
+                            <span class="fw-bold">Fecha:</span>
+                            {{ comprobante[0]?.fechaComprobante | date:'dd/MM/yyyy HH:mm' }}
+                          </div>
+
+                          <div>
+                            <span class="fw-bold">Pago:</span>
+                            {{ comprobante[0]?.metodo }}
+                          </div>
+
+                          <div>
+                            <span class="fw-bold">Tipo:</span>
+                            {{ comprobante[0]?.tipo }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="text-end">
+                        <div class="fw-bold text-success">
+                          TOTAL
+                        </div>
+                        <div class="fs-5 fw-bold">
+                          {{ comprobante[0]?.total | currency:'PEN' }}
+                        </div>
+                      </div>
+
+                    </div>
+
+            </div>
+
+            <hr>
+      
+            <!-- TABLA DETALLE -->
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cant</th>
+                  <th>Precio</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of comprobante">
+                  <td>{{ item.nomProducto }}</td>
+                  <td>{{ item.cantidad }}</td>
+                  <td>{{ item.precio | currency:'PEN' }}</td>
+                  <td>{{ item.subtotal | currency:'PEN' }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- fin modal comprobante -->
+
+      <!-- DIV PARA IMPRIMIR -->
+        <div id="printSection"
+          style="position: fixed; left: -9999px; top: 0; width: 210mm; padding: 15mm; font-family: Arial;">
+
+        <!-- ENCABEZADO -->
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 10px;">
+
+          <div>
+            <img src="assets/imagenes/logo.png" width="80">
+          </div>
+
+          <div style="text-align: right;">
+            <h2 style="margin: 0;">CompuMarket</h2>
+            <small>Comprometidos con tu mundo PC</small>
+          </div>
+
+        </div>
+
+        <!-- INFO BOLETA -->
+        <div style="margin-bottom: 10px;">
+          <strong>BOLETA N°:</strong> {{ comprobante[0]?.numero }} <br>
+          <strong>Fecha:</strong> {{ comprobante[0]?.fechaComprobante | date:'dd/MM/yyyy HH:mm' }} <br>
+          <strong>Método de pago:</strong> {{ comprobante[0]?.metodo }}
+        </div>
+
+        <!-- TABLA -->
+        <table style="width:100%; border-collapse: collapse; font-size: 12px;" border="1">
+          <thead>
+            <tr style="background:#f2f2f2;">
+              <th>Producto</th>
+              <th>Cant</th>
+              <th>Precio</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of comprobante">
+              <td>{{ item.nomProducto }}</td>
+              <td style="text-align:center;">{{ item.cantidad }}</td>
+              <td style="text-align:right;">{{ item.precio | number:'1.2-2' }}</td>
+              <td style="text-align:right;">{{ item.subtotal | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- TOTAL -->
+        <div style="text-align: right; margin-top: 10px; font-size: 14px;">
+          <strong>Total: {{ comprobante[0]?.total | currency:'PEN' }}</strong>
+        </div>
+
+        <!-- FOOTER -->
+        <div style="text-align:center; margin-top: 20px; font-size: 12px;">
+          Gracias por su compra en CompuMarket 💻
+        </div>
+
+      </div>
+      <!-- fin div imprimir -->
+
+  </div>
+  <!-- fin sesion iniciada-->
+
+
+</div>

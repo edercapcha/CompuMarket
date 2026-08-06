@@ -1,0 +1,212 @@
+<div class="container py-5" style="max-width: 1450px;">
+
+  <div *ngIf="sesionIniciada">
+
+    <div *ngIf="rolUsuario === 1; else noEsAdmin">
+
+      <!-- HEADER -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="fw-bold mb-0">Dashboard de Ventas</h2>
+            <small class="text-muted">Análisis y métricas del negocio</small>
+          </div>
+
+          <div class="d-flex gap-3">
+
+            <!-- Año -->
+            <div>
+              <label for="cboAnio" class="form-label small mb-1">Año</label>
+              <select id="cboAnio"
+                      class="form-select form-select-sm"
+                      [(ngModel)]="anio"
+                      (change)="cargarMesesPorAnio(); cargarEstadisticas()">
+
+                <option *ngFor="let a of aniosDisponibles" [value]="a">
+                  {{ a }}
+                </option>
+
+              </select>
+            </div>
+
+            <!-- Mes -->
+            <div>
+              <label for="cboMes" class="form-label small mb-1">Mes</label>
+              <select id="cboMes"
+                      class="form-select form-select-sm"
+                      [(ngModel)]="mes"
+                      (change)="cargarEstadisticas()">
+
+                <option value="0">Todos</option>
+
+                <option *ngFor="let m of mesesDisponibles" [value]="m">
+                  {{ obtenerNombreMes(m) }}
+                </option>
+
+              </select>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- MÉTRICA PRINCIPAL -->
+      <!-- MÉTRICAS PRINCIPALES -->
+      <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm text-center bg-success text-white">
+            <div class="card-body">
+              <h6 class="text-white-50">Total Ventas</h6>
+              <h2 class="fw-bold">
+                {{ totalVentas | currency:'PEN' }}
+              </h2>
+              <small class="text-white-50">Ingresos por ventas</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm text-center bg-danger text-white">
+            <div class="card-body">
+              <h6 class="text-white-50">Total Costo</h6>
+              <h2 class="fw-bold">
+                {{ totalCosto | currency:'PEN' }}
+              </h2>
+              <small class="text-white-50">Costo de productos</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm text-center" 
+              [ngClass]="ganancia >= 0 ? 'bg-success text-white' : 'bg-warning text-dark'">
+            <div class="card-body">
+              <h6 class="text-white-50">Ganancia</h6>
+              <h2 class="fw-bold">
+                {{ ganancia | currency:'PEN' }}
+              </h2>
+              <small class="text-white-50">
+                {{ ganancia >= 0 ? 'Utilidad neta' : 'Pérdida' }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      
+
+      <!-- GRÁFICOS -->
+      <div class="row g-4">
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <highcharts-chart 
+                [Highcharts]="Highcharts"
+                [options]="chartOptions"
+                [(update)]="updateFlag"
+                style="width: 100%; height: 400px; display: block;">
+              </highcharts-chart>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <highcharts-chart 
+                [Highcharts]="Highcharts"
+                [options]="chartOptions2"
+                [(update)]="updateFlag2"
+                style="width: 100%; height: 400px; display: block;">
+              </highcharts-chart>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <highcharts-chart 
+                [Highcharts]="Highcharts"
+                [options]="chartOptions3"
+                [(update)]="updateFlag3"
+                style="width: 100%; height: 400px; display: block;">
+              </highcharts-chart>
+            </div>
+          </div>
+        </div>
+
+      </div><!--fin row-->
+
+      <!-- TOP 10 USUARIOS COMPRADORES -->
+      <div class="row g-4 mt-2">
+        <div class="col-12">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+              <h2 class="fw-bold mb-3">
+                <i class="fa fa-users me-2 text-primary"></i>
+                Top 10 Usuarios Compradores
+              </h2>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                  <thead class="table-light">
+                    <tr>
+                      <th>#</th>
+                      <th>Nombre</th>
+                      <th>Apellido</th>
+                      <th>Email</th>
+                      <th class="text-center">Total Pedidos</th>
+                      <th class="text-center">Unidades</th>
+                      <th class="text-end">Total Gastado</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr *ngFor="let u of listaTop10Usuarios; let i = index">
+                      <td>{{ i + 1 }}</td>
+                      <td class="fw-semibold">{{ u.nombre }}</td>
+                      <td>{{ u.apellido }}</td>
+                      <td>{{ u.email }}</td>
+                      <td class="text-center">
+                        <span class="badge bg-primary">{{ u.total_pedidos }}</span>
+                      </td>
+                      <td class="text-center">{{ u.total_unidades }}</td>
+                      <td class="text-end fw-semibold text-success">
+                        {{ u.total_gastado | currency:'PEN' }}
+                      </td>
+                    </tr>
+
+                    <tr *ngIf="listaTop10Usuarios.length === 0">
+                      <td colspan="7" class="text-center text-muted py-4">
+                        No hay datos disponibles
+                      </td>
+                    </tr>
+                  </tbody>
+
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <ng-template #noEsAdmin>
+      <div class="text-center mt-5">
+        <img src="assets/imagenes/notfound.jpg" width="500" class="opacity-75">
+        <h4 class="mt-3 text-muted">No tienes acceso a esta sección</h4>
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>

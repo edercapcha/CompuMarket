@@ -1,0 +1,380 @@
+<div class="container py-5">
+
+  <div *ngIf="sesionIniciada">
+    <div *ngIf="rolUsuario === 1; else noEsAdmin">
+
+      <!-- HEADER -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="fw-bold mb-0">Gestión de Proveedores</h2>
+            <small class="text-muted">Administra los proveedores de tu tienda</small>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalProveedor"
+                    (click)="titulo('Crear', null)">
+              <i class="fa fa-plus me-2"></i> Nuevo Proveedor
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-success"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalOrdenCompra"
+                    (click)="abrirModalOrdenCompra()">
+              <i class="fa fa-shopping-cart me-2"></i> Nueva Orden de Compra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLA -->
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+          <div class="table-responsive">
+            <table class="table align-middle table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Teléfono</th>
+                  <th>Correo</th>
+                  <th>Dirección</th>
+                  <th class="text-center">Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let lista of listaProveedor; index as i">
+                  <td class="fw-bold text-muted">{{ i + 1 }}</td>
+
+                  <td class="fw-semibold">
+                    {{ lista.nomProveedor }}
+                  </td>
+
+                  <td class="text-muted">
+                    {{ lista.telefono }}
+                  </td>
+
+                  <td class="text-muted">
+                    {{ lista.correo }}
+                  </td>
+
+                  <td class="text-muted">
+                    {{ lista.direccion }}
+                  </td>
+
+                  <td class="text-center">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary me-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalProveedor"
+                            (click)="titulo('Editar', lista.idProveedor)">
+                      <i class="fa fa-pen"></i>
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="eliminarProveedorConVerificacion(lista.idProveedor)">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="listaProveedor.length === 0">
+                  <td colspan="4" class="text-center text-muted py-4">
+                    No hay proveedores registrados
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MODAL -->
+      <form [formGroup]="formProveedor">
+        <div class="modal fade" id="modalProveedor" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+
+              <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">{{title}}</h5>
+                <button type="button" class="btn-close" (click)="cerrarBoton()"></button>
+              </div>
+
+              <div class="modal-body p-4">
+
+                <div class="form-floating mb-3">
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Nombre"
+                         formControlName="nomProveedor"
+                         id="Nombre">
+
+                  <label for="Nombre">Nombre de Proveedor</label>
+
+                  <div *ngIf="formProveedor.controls['nomProveedor'].errors?.['required'] && formProveedor.controls['nomProveedor'].touched"
+                       class="text-danger small mt-1">
+                    Este campo es requerido
+                  </div>
+
+                  <div *ngIf="formProveedor.controls['nomProveedor'].errors?.['pattern'] && formProveedor.controls['nomProveedor'].touched"
+                       class="text-danger small mt-1">
+                    Debe comenzar con una letra
+                  </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Teléfono"
+                         formControlName="telefono"
+                         id="Telefono">
+
+                  <label for="Telefono">Teléfono</label>
+
+                  <div *ngIf="formProveedor.controls['telefono'].invalid && formProveedor.controls['telefono'].touched"
+                        class="text-danger small mt-1">
+
+                        <div *ngIf="formProveedor.controls['telefono'].errors?.['required']">
+                            Este campo es requerido
+                        </div>
+
+                        <div *ngIf="formProveedor.controls['telefono'].errors?.['pattern']">
+                            El teléfono debe tener 9 dígitos numéricos y empezar con 9
+                        </div>
+
+                  </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Correo"
+                         formControlName="correo"
+                         id="Correo">
+
+                  <label for="Correo">Correo</label>
+
+                  <div *ngIf="formProveedor.controls['correo'].invalid && formProveedor.controls['correo'].touched"
+                        class="text-danger small mt-1">
+
+                        <div *ngIf="formProveedor.controls['correo'].errors?.['required']">
+                            Este campo es requerido
+                        </div>
+
+                        <div *ngIf="formProveedor.controls['correo'].errors?.['email']">
+                            El correo no tiene un formato válido
+                        </div>
+
+                  </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                  <input type="text"
+                         class="form-control"
+                         placeholder="Dirección"
+                         formControlName="direccion"
+                         id="Direccion">
+
+                  <label for="Direccion">Dirección</label>
+
+                  <div *ngIf="formProveedor.controls['direccion'].invalid && formProveedor.controls['direccion'].touched"
+                       class="text-danger small mt-1">
+                    Este campo es requerido
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="modal-footer border-0">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="cerrarBoton()">
+                  Cancelar
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary px-4"
+                        (click)="crearProveedor(nameBoton)">
+                  {{nameBoton}}
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </form>
+
+    </div>
+
+    <ng-template #noEsAdmin>
+      <div class="text-center mt-5">
+        <img src="assets/imagenes/notfound.jpg" width="500" class="opacity-75">
+        <h4 class="mt-3 text-muted">No tienes acceso a esta sección</h4>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <!-- MODAL ORDEN DE COMPRA -->
+  <div class="modal fade" id="modalOrdenCompra" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold">Nueva Orden de Compra</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalOrdenCompra()"></button>
+        </div>
+
+        <div class="modal-body p-4">
+
+          <!-- PROVEEDOR -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Proveedor</label>
+            <select class="form-select" [(ngModel)]="idProveedorSeleccionado">
+              <option [ngValue]="null" disabled selected>Seleccione un proveedor</option>
+              <option *ngFor="let prov of listaProveedor" [ngValue]="prov.idProveedor">
+                {{ prov.nomProveedor }}
+              </option>
+            </select>
+          </div>
+
+          <!-- AGREGAR PRODUCTO -->
+          <div class="card bg-light border-0 mb-4">
+            <div class="card-body">
+              <h6 class="fw-semibold mb-3">Agregar Producto</h6>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label small">Producto</label>
+                  <select class="form-select" [(ngModel)]="productoSeleccionado" (change)="onProductoChange()">
+                    <option [ngValue]="null" disabled selected>Seleccione un producto</option>
+                    <option *ngFor="let prod of listaProductos" [ngValue]="prod">
+                      {{ prod.nomProducto }} (Stock: {{ prod.stock }})
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Precio de venta como referencia -->
+                <div class="col-md-2">
+                  <label class="form-label small">Precio Venta (Ref.)</label>
+                  <input type="text" class="form-control bg-white text-muted" 
+                        [value]="productoSeleccionado ? ('S/. ' + productoSeleccionado.precio.toFixed(2)) : ''" 
+                        readonly>
+                </div>
+
+                <!-- Porcentaje editable -->
+                <div class="col-md-2">
+                  <label class="form-label small">% Costo</label>
+                  <input type="number" class="form-control" [(ngModel)]="porcentajeCosto" 
+                        (ngModelChange)="recalcularCosto()" min="1" max="100">
+                </div>
+
+                <!-- Cantidad -->
+                <div class="col-md-2">
+                  <label class="form-label small">Cantidad</label>
+                  <input type="number" class="form-control" [(ngModel)]="cantidadAgregar" min="1">
+                </div>
+
+                <!-- Costo unitario (calculado pero editable) -->
+                <div class="col-md-2">
+                  <label class="form-label small">Costo Unit. (S/.)</label>
+                  <input type="number" class="form-control" [(ngModel)]="costoUnitarioAgregar" step="0.01" min="0" readonly>
+                </div>
+              </div>
+
+              <div class="mt-3 text-end">
+                <button type="button" class="btn btn-primary" (click)="agregarProducto()">
+                  <i class="fa fa-plus me-2"></i> Agregar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLA DE PRODUCTOS AGREGADOS -->
+          <div class="table-responsive">
+            <table class="table align-middle table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th class="text-center">Stock Actual</th>
+                  <th class="text-center">Precio Venta</th>
+                  <th class="text-center">Cantidad</th>
+                  <th class="text-center">Costo Unit.</th>
+                  <th class="text-center">Subtotal</th>
+                  <th class="text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of productosAgregados; index as i">
+                  <td class="fw-semibold">{{ item.nomProducto }}</td>
+                  <td class="text-center text-muted">{{ item.stock }}</td>
+                  <td class="text-center text-muted">S/. {{ item.precio.toFixed(2) }}</td>
+                  <td class="text-center">{{ item.cantidad }}</td>
+                  <td class="text-center">S/. {{ item.costoUnitario.toFixed(2) }}</td>
+                  <td class="text-center fw-bold">S/. {{ item.subtotal.toFixed(2) }}</td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarProductoAgregado(i)">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="productosAgregados.length === 0">
+                  <td colspan="7" class="text-center text-muted py-4">
+                    No hay productos agregados
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <td colspan="5" class="text-end fw-bold">TOTAL:</td>
+                  <td colspan="2" class="fw-bold text-primary fs-5">S/. {{ calcularTotal().toFixed(2) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- CONDICIÓN Y MÉTODO DE PAGO -->
+          <div class="row g-3 mt-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Condición de Pago</label>
+              <select class="form-select" [(ngModel)]="condicionPago">
+                <option value="Contado">Contado</option>
+                <option value="Crédito">Crédito</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Método de Pago</label>
+              <select class="form-select" [(ngModel)]="metodoPago">
+                <option value="Transferencia">Transferencia</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalOrdenCompra()">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-success px-4" (click)="registrarOrdenCompra()">
+            <i class="fa fa-check me-2"></i> Registrar Compra
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div> 
+
+
+
+</div>

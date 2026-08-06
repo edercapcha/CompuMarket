@@ -1,0 +1,35 @@
+.cursor-pointer {
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.metodo-card {
+  border: 2px solid #dee2e6;
+}
+.metodo-card:hover {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 2px rgba(13,110,253,.15);
+  transform: translateY(-2px);
+}
+
+.yape-card:hover {
+  border-color: #8a05be;
+  box-shadow: 0 0 0 2px rgba(138,5,190,.15);
+}
+
+.plin-card:hover {
+  border-color: #00c8b3;
+  box-shadow: 0 0 0 2px rgba(0,200,179,.15);
+}
+
+.banco-card {
+  border: 2px solid #dee2e6;
+  font-weight: 500;
+}
+.banco-card:hover {
+  border-color: #0d6efd;
+}
+.banco-selected {
+  border-color: #0d6efd !important;
+  background-color: rgba(13,110,253,.08);
+}

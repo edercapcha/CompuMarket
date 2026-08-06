@@ -1,0 +1,15 @@
+.estado-select option.estado-pendiente {
+    background-color: #ffc107; /* Color de fondo para Pendiente */
+    color: #000; /* Color de texto */
+  }
+  
+  .estado-select option.estado-atendido {
+    background-color: #0dcaf0; /* Color de fondo para Atendido */
+    color: #000; /* Color de texto */
+  }
+  
+  .estado-select option.estado-enviado {
+    background-color: #198754; /* Color de fondo para Enviado */
+    color: #fff; /* Color de texto */
+  }
+

@@ -1,0 +1,279 @@
+<div class="container py-5">
+
+  <!-- HEADER -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h2 class="fw-bold mb-0">Mi Carrito</h2>
+      <small class="text-muted">
+        Revisa tus productos antes de finalizar la compra
+      </small>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- LISTA PRODUCTOS -->
+    <div class="col-lg-8">
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+          <div class="table-responsive">
+            <table class="table align-middle table-hover">
+
+              <thead class="table-light">
+                <tr>
+                  <th>Producto</th>
+                  <th>Precio</th>
+                  <th>Cantidad</th>
+                  <th>Subtotal</th>
+                  <th class="text-center">Acción</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for(item of listCarrito; track item.producto){
+
+                  <tr>
+
+                    <!-- Producto -->
+                    <td>
+                      <div class="d-flex align-items-center gap-3">
+                        <img class="rounded shadow-sm"
+                             [src]="item.producto.rutaImagen"
+                             width="60"
+                             height="60" />
+
+                        <div>
+                          <div class="fw-semibold">
+                            {{item.producto.nomProducto}}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Precio -->
+                    <td class="text-success fw-semibold">
+                      {{ item.producto.precio | currency:'PEN' }}
+                    </td>
+
+                    <!-- Cantidad -->
+                    <td style="max-width:120px;">
+                      <input type="number"
+                             class="form-control form-control-sm text-center"
+                             [(ngModel)]="item.cantidad"
+                             min="1"
+                             (change)="actualizar(item,$index)"
+                             (keydown)="onKeyDown($event)">
+                    </td>
+
+                    <!-- Subtotal -->
+                    <td class="fw-bold text-success">
+                      {{ (item.producto.precio * item.cantidad) | currency:'PEN' }}
+                    </td>
+
+                    <!-- Eliminar -->
+                    <td class="text-center">
+                      <button (click)="eliminarItem($index)"
+                              type="button"
+                              class="btn btn-outline-danger btn-sm">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </td>
+
+                  </tr>
+
+                }
+
+                @if(listCarrito.length == 0){
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                      Tu carrito está vacío 🛒
+                    </td>
+                  </tr>
+                }
+
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="col-lg-4">
+
+      <div class="card shadow-sm border-0 sticky-top" style="top:100px;">
+        <div class="card-body">
+
+          <h5 class="fw-bold mb-3">Resumen de Compra</h5>
+          <hr>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Productos</span>
+            <span>{{ listCarrito.length }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span class="fw-bold">Total</span>
+            <span class="fw-bold text-success fs-5">
+              {{ carritoService.total() | currency:'PEN' }}
+            </span>
+          </div>
+
+          <button [disabled]="listCarrito.length == 0"
+                  type="button"
+                  class="btn btn-primary w-100 btn-lg"
+                  (click)="procesarPedido()">
+            Procesar Pedido
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ==================== MODAL DE PAGO ==================== -->
+@if (mostrarModalPago) {
+  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.6);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Selecciona método de pago</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalPago()"></button>
+        </div>
+
+        <div class="modal-body">
+
+          <!-- PASO 1: Método principal -->
+          @if (paso === 'metodo') {
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="card h-100 text-center p-3 cursor-pointer metodo-card"
+                     (click)="seleccionarMetodoPrincipal('YAPE_PLIN')">
+                  <div class="fs-1 mb-2">📱</div>
+                  <div class="fw-semibold mb-1">Yape / Plin</div>
+                  <small class="text-muted">Pago con billetera digital</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card h-100 text-center p-3 cursor-pointer metodo-card"
+                     (click)="seleccionarMetodoPrincipal('TARJETA')">
+                  <div class="fs-1 mb-2">💳</div>
+                  <div class="fw-semibold mb-1">Tarjeta</div>
+                  <small class="text-muted">Crédito o débito</small>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- PASO 2: Elegir Yape o Plin -->
+          @if (paso === 'subMetodo') {
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="card h-100 text-center p-3 cursor-pointer metodo-card yape-card"
+                     (click)="seleccionarSubMetodo('YAPE')">
+                  <div class="fw-bold fs-5">Yape</div>
+                  <small class="text-muted">BCP</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="card h-100 text-center p-3 cursor-pointer metodo-card plin-card"
+                     (click)="seleccionarSubMetodo('PLIN')">
+                  <div class="fw-bold fs-5">Plin</div>
+                  <small class="text-muted">Interbancario</small>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- PASO 3A: Formulario Plin -->
+          @if (paso === 'detalle' && metodoFinal === 'PLIN') {
+            <label class="form-label fw-semibold">Ingresa tu celular asociado a Plin</label>
+            <input type="text"
+                   class="form-control mb-3"
+                   [(ngModel)]="celular"
+                   maxlength="9"
+                   placeholder="9XXXXXXXX">
+
+            <label class="form-label fw-semibold">Elige tu banco</label>
+            <div class="row g-2 mb-3">
+              @for (banco of bancos; track banco) {
+                <div class="col-4">
+                  <div class="card text-center p-2 cursor-pointer banco-card"
+                       [class.banco-selected]="bancoPlin === banco"
+                       (click)="bancoPlin = banco">
+                    {{ banco }}
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- PASO 3B: Formulario Yape -->
+          @if (paso === 'detalle' && metodoFinal === 'YAPE') {
+            <label class="form-label fw-semibold">Ingresa tu celular Yape</label>
+            <input type="text"
+                   class="form-control mb-3"
+                   [(ngModel)]="celular"
+                   maxlength="9"
+                   placeholder="9XXXXXXXX">
+
+            <label class="form-label fw-semibold">Código de aprobación</label>
+            <small class="d-block text-muted mb-1">Encuéntralo en tu Yape, opción "Aprobar compras"</small>
+            <input type="text"
+                   class="form-control mb-3"
+                   [(ngModel)]="codigoAprobacion"
+                   placeholder="Código Yape">
+          }
+
+          <!-- PASO 3C: Formulario Tarjeta -->
+          @if (paso === 'detalle' && metodoFinal === 'TARJETA') {
+            <div class="row g-2">
+              <div class="col-12">
+                <input type="text" class="form-control mb-2" [(ngModel)]="numeroTarjeta" placeholder="Número de tarjeta">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control mb-2" [(ngModel)]="mesAno" placeholder="MM/AA">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control mb-2" [(ngModel)]="cvv" placeholder="CVV">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control mb-2" [(ngModel)]="nombreTarjeta" placeholder="Nombre">
+              </div>
+              <div class="col-6">
+                <input type="text" class="form-control mb-2" [(ngModel)]="apellidoTarjeta" placeholder="Apellido">
+              </div>
+              <div class="col-12">
+                <input type="email" class="form-control mb-2" [(ngModel)]="emailTarjeta" placeholder="Email">
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <div class="modal-footer">
+          @if (paso !== 'metodo') {
+            <button class="btn btn-outline-secondary" (click)="volverPaso()">Atrás</button>
+          }
+
+          @if (paso === 'detalle') {
+            <button class="btn btn-primary" (click)="confirmarPago()">
+              {{ textoBotonConfirmar() }} {{ carritoService.total() | currency:'PEN' }}
+            </button>
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+}

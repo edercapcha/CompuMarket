@@ -1,0 +1,418 @@
+html, body { height: 100%; background: #0A0A0A; }
+body {
+  margin: 0;
+  font-family: 'Inter', 'Roboto', "Helvetica Neue", sans-serif;
+  background: #0A0A0A;
+  color: #FFFFFF;
+}
+
+/* Scrollbar global oscura */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0A0A0A; }
+::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3A3A3A; }
+
+/* ── LAYOUT CON SIDEBAR ── */
+.has-sidebar router-outlet + *,
+.has-sidebar > *:not(app-header) {
+  margin-left: 52px;
+  transition: margin-left 0.25s ease;
+}
+.has-sidebar.sidebar-expanded router-outlet + *,
+.has-sidebar.sidebar-expanded > *:not(app-header) {
+  margin-left: 220px;
+}
+
+/* ── INPUTS Y FORM-FLOATING ── */
+.form-control {
+  background: #1A1A1A !important;
+  border: 1px solid #2A2A2A !important;
+  color: #EEE !important;
+}
+.form-control:focus {
+  background: #1A1A1A !important;
+  border-color: #00D4FF !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12) !important;
+  color: #EEE !important;
+}
+
+/* Label flotante en reposo */
+.form-floating label {
+  color: #888 !important;
+}
+/* Label flotante cuando el input tiene foco o valor */
+.form-floating .form-control:focus ~ label,
+.form-floating .form-control:not(:placeholder-shown) ~ label {
+  color: #00D4FF !important;
+}
+
+/* Select */
+.form-select {
+  background-color: #1A1A1A !important;
+  border: 1px solid #2A2A2A !important;
+  color: #EEE !important;
+}
+.form-select:focus {
+  border-color: #00D4FF !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12) !important;
+}
+/* Opciones del select (depende del navegador) */
+.form-select option {
+  background: #1A1A1A;
+  color: #EEE;
+}
+
+/* ── MODALES ── */
+.modal-content {
+  background: #111 !important;
+  border: 1px solid #1E1E1E !important;
+  border-radius: 12px !important;
+  color: #EEE;
+}
+.modal-header {
+  border-bottom: 1px solid #1E1E1E !important;
+}
+.modal-footer {
+  border-top: 1px solid #1A1A1A !important;
+}
+
+/* ── TABLAS ── */
+.table {
+  color: #CCC !important;
+}
+.table thead th {
+  color: #888;
+  border-color: #1E1E1E !important;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.table td, .table th {
+  border-color: #1A1A1A !important;
+}
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: #111 !important;
+  color: #CCC !important;
+}
+.table-striped > tbody > tr:nth-of-type(even) > * {
+  background-color: #0F0F0F !important;
+  color: #CCC !important;
+}
+.table-hover tbody tr:hover > * {
+  background-color: #1A1A1A !important;
+  color: #EEE !important;
+}
+
+/* ── CARDS GENERALES ── */
+.card {
+  background: #111 !important;
+  border: 1px solid #1E1E1E !important;
+  color: #EEE !important;
+}
+.card-header {
+  background: #0F0F0F !important;
+  border-bottom: 1px solid #1E1E1E !important;
+}
+
+/* ── BOTONES ── */
+.btn-primary {
+  background: #00D4FF !important;
+  border-color: #00D4FF !important;
+  color: #0A0A0A !important;
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: #00BBDD !important;
+  border-color: #00BBDD !important;
+}
+.btn-secondary {
+  background: transparent !important;
+  border: 1px solid #2A2A2A !important;
+  color: #888 !important;
+}
+.btn-secondary:hover {
+  border-color: #555 !important;
+  color: #EEE !important;
+}
+.btn-danger {
+  background: #2A0F0F !important;
+  border-color: #4A1A1A !important;
+  color: #BF3E3E !important;
+}
+.btn-danger:hover {
+  background: #3A1010 !important;
+  color: #FF5555 !important;
+}
+.btn-success {
+  background: #0F2A1A !important;
+  border-color: #1A4A2A !important;
+  color: #3EBF7A !important;
+}
+.btn-success:hover {
+  background: #103520 !important;
+  color: #55DD88 !important;
+}
+
+/* ── BADGES ── */
+.badge.bg-success {
+  background: #0F2A1A !important;
+  color: #3EBF7A !important;
+  border: 1px solid #1A4A2A;
+}
+.badge.bg-danger {
+  background: #2A0F0F !important;
+  color: #BF3E3E !important;
+  border: 1px solid #4A1A1A;
+}
+.badge.bg-warning {
+  background: #1A1200 !important;
+  color: #F0B429 !important;
+  border: 1px solid #2A2000;
+}
+
+/* ── ALERTS ── */
+.alert-danger {
+  background: #2A0F0F !important;
+  border-color: #4A1A1A !important;
+  color: #FF6B6B !important;
+}
+.alert-success {
+  background: #0F2A1A !important;
+  border-color: #1A4A2A !important;
+  color: #3EBF7A !important;
+}
+
+/* ── THEAD tablas ── */
+.table thead.table-light th,
+.table thead.table-light {
+  background-color: #1A1A1A !important;
+  color: #888 !important;
+  border-color: #2A2A2A !important;
+}
+
+/* ── MODAL HEADER bg-light override ── */
+.modal-header.bg-light {
+  background-color: #1A1A1A !important;
+  border-bottom: 1px solid #2A2A2A !important;
+}
+
+.modal-header.bg-light .modal-title {
+  color: #EEE !important;
+}
+
+.modal-header.bg-light .btn-close {
+  filter: invert(1);
+}
+
+/* ── ANGULAR MATERIAL DARK THEME ── */
+
+/* mat-form-field outline */
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-color: #2A2A2A !important;
+}
+.mat-mdc-form-field:hover .mdc-notched-outline__leading,
+.mat-mdc-form-field:hover .mdc-notched-outline__notch,
+.mat-mdc-form-field:hover .mdc-notched-outline__trailing {
+  border-color: #555 !important;
+}
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: #00D4FF !important;
+}
+
+/* Label del mat-form-field */
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field label {
+  color: #888 !important;
+}
+.mat-mdc-form-field.mat-focused label {
+  color: #00D4FF !important;
+}
+
+/* Input interno */
+.mat-mdc-form-field input.mat-mdc-input-element {
+  color: #EEE !important;
+}
+
+/* Fondo del form field */
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: #1A1A1A !important;
+  border-radius: 8px !important;
+}
+
+/* Ícono de búsqueda */
+.mat-mdc-form-field .mat-icon {
+  color: #555 !important;
+}
+
+/* ── ANGULAR MATERIAL TABLE ── */
+.mat-mdc-table {
+  background: transparent !important;
+}
+.mat-mdc-header-row {
+  background: #1A1A1A !important;
+}
+.mat-mdc-header-cell {
+  color: #888 !important;
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #2A2A2A !important;
+}
+.mat-mdc-row {
+  background: transparent !important;
+  border-bottom: 1px solid #1A1A1A !important;
+}
+.mat-mdc-row:hover {
+  background: #1A1A1A !important;
+}
+.mat-mdc-cell {
+  color: #CCC !important;
+  border-bottom: 1px solid #1A1A1A !important;
+}
+
+/* ── ANGULAR MATERIAL PAGINATOR ── */
+.mat-mdc-paginator {
+  background: transparent !important;
+  color: #888 !important;
+}
+.mat-mdc-paginator .mat-mdc-select-value,
+.mat-mdc-paginator .mat-mdc-select-arrow {
+  color: #888 !important;
+}
+.mat-mdc-paginator button {
+  color: #888 !important;
+}
+.mat-mdc-paginator button:hover {
+  background: #1A1A1A !important;
+}
+.mat-mdc-paginator button[disabled] {
+  color: #333 !important;
+}
+/* Placeholder del mat-input */
+.mat-mdc-input-element::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+
+/* swiss alert */
+.swal-dark-popup {
+  border: 1px solid #1E1E1E !important;
+  border-radius: 12px !important;
+}
+.swal-dark-title {
+  color: #CCC !important;
+}
+.swal-confirm-btn {
+  color: #0A0A0A !important;
+  font-weight: 600 !important;
+}
+
+/* Hover filas mat-table */
+.table > tbody > tr:hover > td {
+  background-color: #1A1A1A !important;
+}
+
+/* Cabecera boleta dentro del modal comprobante */
+.modal-body .bg-light {
+  background: #1A1A1A !important;
+  border-color: #2A2A2A !important;
+  color: #EEE !important;
+}
+.modal-body .bg-light .small,
+.modal-body .bg-light small {
+  color: #888 !important;
+}
+
+/* btn-close en modales oscuros */
+.modal-header .btn-close {
+  filter: invert(1);
+}
+
+/* ── INTELIGENCIA DE NEGOCIO ── */
+
+/* Alertas warning */
+.alert-warning {
+  background: #1A1200 !important;
+  border-color: #2A2000 !important;
+  color: #F0B429 !important;
+}
+
+/* Card sin ventas - rojo */
+.card-header.bg-danger {
+  background: #2A0F0F !important;
+  color: #FF6B6B !important;
+  border-bottom: 1px solid #4A1A1A !important;
+}
+
+/* Card bajo stock - amarillo */
+.card-header.bg-warning {
+  background: #0F2A1A !important;
+  color: #3EBF7A !important;
+  border-bottom: 1px solid #1A4A2A !important;
+}
+
+/* Card baja rotación - azul */
+.card-header.bg-info {
+  background: #001A2A !important;
+  color: #00D4FF !important;
+  border-bottom: 1px solid #002A3A !important;
+}
+
+/* Texto dentro de las cards */
+.card-body div {
+  color: #AAA;
+  font-size: 13px;
+}
+
+/* Espacio inferior general */
+.container {
+  padding-bottom: 60px;
+}
+
+/* Select del paginador Material */
+.mat-mdc-select-panel {
+  background: #1A1A1A !important;
+  border: 1px solid #2A2A2A !important;
+  border-radius: 8px !important;
+}
+
+.mat-mdc-option {
+  color: #888 !important;
+}
+
+.mat-mdc-option:hover,
+.mat-mdc-option.mat-mdc-option-active {
+  background: #2A2A2A !important;
+  color: #EEE !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected {
+  background: #001A2A !important;
+  color: #00D4FF !important;
+}
+
+/* SweetAlert2 inputs y selects */
+.swal2-input,
+.swal2-select,
+.swal2-textarea {
+  background: #1A1A1A !important;
+  border: 1px solid #2A2A2A !important;
+  color: #EEE !important;
+  border-radius: 8px !important;
+}
+
+.swal2-select option {
+  background: #1A1A1A !important;
+  color: #EEE !important;
+}
+
+.swal2-input:focus,
+.swal2-select:focus {
+  border-color: #00D4FF !important;
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12) !important;
+  outline: none !important;
+}

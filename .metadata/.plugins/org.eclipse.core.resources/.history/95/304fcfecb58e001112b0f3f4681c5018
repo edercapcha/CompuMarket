@@ -1,0 +1,29 @@
+spring.application.name=pedidosDAW
+
+server.port=8080
+
+spring.datasource.url=jdbc:mysql://localhost/bd_pedidos?useSSL=false
+spring.datasource.username=root
+spring.datasource.password=mysql
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+spring.jpa.hibernate.ddl-auto=none
+
+# Flyway
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
+
+#openai
+openai.api.key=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
+
+#google search
+#google.search.api-key=AIzaSyBrwTuDzriBPk5atWFPDIBsmgBNDZjmZ_M
+#google.search.cx=a63c2d100eec84c76
+
+#serpapi
+serpapi.api-key=9a51ab5ecdf929a6bfc2451811755c8255cb65a6593980b9893de85a8c980fb5
+
+#swagger
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.enabled=true
